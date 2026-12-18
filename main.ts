@@ -16,10 +16,12 @@ const records = JSON.parse(fs.readFileSync(0, "utf8"));
 const seen = new Set();
 const unique = [];
 for (const record of records) {
-  if (!seen.has(record.id)) {
-    seen.add(record.id); // first occurrence wins; later dupes drop
-    unique.push(record);
-  }
+  // One hash lookup per record: add() is a no-op for a duplicate id,
+  // so a grown Set marks a first occurrence (which wins); later
+  // duplicates leave the size unchanged and are dropped.
+  const sizeBefore = seen.size;
+  seen.add(record.id);
+  if (seen.size !== sizeBefore) unique.push(record);
 }
 
 // Numeric comparison, so negative ids sort before positive ones.
